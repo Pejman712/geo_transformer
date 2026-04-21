@@ -9,3 +9,16 @@ weights/*
 pretrained
 data/Kitti/downsampled
 data/ModelNet/*.pkl
+logs/
+output/
+build/
+*.egg-info/
+
+data/iilabs/
+data/iilabs_kitti_like/
+data/testviz/
+
+*.npy
+*.pth
+*.pt
+*.ckpt

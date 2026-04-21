@@ -30,13 +30,13 @@ ensure_dir(_C.feature_dir)
 
 # data
 _C.data = edict()
-_C.data.dataset_root = osp.join(_C.root_dir, 'data', 'Kitti')
+_C.data.dataset_root = osp.join(_C.root_dir, 'data', 'iilabs_kitti_like')
 
 # train data
 _C.train = edict()
 _C.train.batch_size = 1
 _C.train.num_workers = 8
-_C.train.point_limit = 30000
+_C.train.point_limit = 15000
 _C.train.use_augmentation = True
 _C.train.augmentation_noise = 0.01
 _C.train.augmentation_min_scale = 0.8
@@ -47,7 +47,7 @@ _C.train.augmentation_rotation = 1.0
 # test config
 _C.test = edict()
 _C.test.batch_size = 1
-_C.test.num_workers = 8
+_C.test.num_workers = 0
 _C.test.point_limit = None
 
 # eval config
