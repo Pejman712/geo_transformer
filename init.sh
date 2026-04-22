@@ -17,6 +17,7 @@ set -e
 #nvidia-smi
 # Activate environment
 #echo " ---a--"
+module load mamba
 source activate geotransformer
 module load triton-dev/2025.1-gcc
 module load cuda/12.6.2
@@ -31,6 +32,7 @@ start=$(date +%s)
 #python train.py --config config.yaml 
 cd /scratch/work/habibip1/dlnonrep/lib/iilab/GeoTransformer/experiments/geotransformer.kitti.stage5.gse.k3.max.oacl.stage2.sinkhorn
 CUDA_VISIBLE_DEVICES=0 python trainval.py
+#CUDA_VISIBLE_DEVICES=0 python test.py --snapshot=/scratch/work/habibip1/dlnonrep/lib/iilab/GeoTransformer/output/geotransformer.kitti.stage5.gse.k3.max.oacl.stage2.sinkhorn/snapshots/epoch-6.pth.tar
 #python train_5.py
 #python train_win5_se3.py
 #python infer_trajectory_win5_se3.py

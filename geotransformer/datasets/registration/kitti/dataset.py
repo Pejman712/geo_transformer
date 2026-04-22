@@ -84,12 +84,46 @@ class OdometryKittiPairDataset(torch.utils.data.Dataset):
         transform = get_transform_from_rotation_translation(rotation, translation)
         return ref_points, src_points, transform
 
+    def _normalize_intensity(self, intensity):
+        intensity = intensity.astype(np.float32)
+
+        if intensity.ndim == 1:
+            intensity = intensity[:, None]
+
+        intensity = np.nan_to_num(intensity, nan=0.0, posinf=0.0, neginf=0.0)
+
+        lo, hi = np.percentile(intensity, [1, 99])
+
+        if hi - lo < 1e-6:
+            return np.zeros_like(intensity, dtype=np.float32)
+
+        intensity = np.clip(intensity, lo, hi)
+        intensity = (intensity - lo) / (hi - lo + 1e-6)
+
+        return intensity.astype(np.float32)
+
+
     def _load_point_cloud(self, file_name):
         points = np.load(file_name)
-        if self.point_limit is not None and points.shape[0] > self.point_limit:
-            indices = np.random.permutation(points.shape[0])[: self.point_limit]
-            points = points[indices]
-        return points
+
+        if points.shape[1] < 4:
+            raise ValueError(
+                f'Point cloud "{file_name}" has shape {points.shape}. '
+                'Expected at least 4 columns: x, y, z, intensity. '
+                'Your preprocessing may have discarded intensity.'
+            )
+
+        xyz = points[:, :3].astype(np.float32)
+        intensity = points[:, 3:4].astype(np.float32)
+
+        if self.point_limit is not None and xyz.shape[0] > self.point_limit:
+            indices = np.random.permutation(xyz.shape[0])[: self.point_limit]
+            xyz = xyz[indices]
+            intensity = intensity[indices]
+
+        intensity = self._normalize_intensity(intensity)
+
+        return xyz, intensity
 
     def __getitem__(self, index):
         data_dict = {}
@@ -99,8 +133,8 @@ class OdometryKittiPairDataset(torch.utils.data.Dataset):
         data_dict['ref_frame'] = metadata['frame0']
         data_dict['src_frame'] = metadata['frame1']
 
-        ref_points = self._load_point_cloud(osp.join(self.dataset_root, metadata['pcd0']))
-        src_points = self._load_point_cloud(osp.join(self.dataset_root, metadata['pcd1']))
+        ref_points, ref_intensity = self._load_point_cloud(osp.join(self.dataset_root, metadata['pcd0']))
+        src_points, src_intensity = self._load_point_cloud(osp.join(self.dataset_root, metadata['pcd1']))
         transform = metadata['transform']
 
         if self.use_augmentation:
@@ -112,8 +146,23 @@ class OdometryKittiPairDataset(torch.utils.data.Dataset):
 
         data_dict['ref_points'] = ref_points.astype(np.float32)
         data_dict['src_points'] = src_points.astype(np.float32)
-        data_dict['ref_feats'] = np.ones((ref_points.shape[0], 1), dtype=np.float32)
-        data_dict['src_feats'] = np.ones((src_points.shape[0], 1), dtype=np.float32)
+
+        data_dict['ref_feats'] = np.concatenate(
+            [
+                np.ones((ref_points.shape[0], 1), dtype=np.float32),
+                ref_intensity.astype(np.float32),
+            ],
+            axis=1,
+        )
+
+        data_dict['src_feats'] = np.concatenate(
+            [
+                np.ones((src_points.shape[0], 1), dtype=np.float32),
+                src_intensity.astype(np.float32),
+            ],
+            axis=1,
+        )
+
         data_dict['transform'] = transform.astype(np.float32)
 
         return data_dict

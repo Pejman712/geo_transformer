@@ -57,11 +57,13 @@ class Tester(SingleTester):
         return message
 
     def after_test_step(self, iteration, data_dict, output_dict, result_dict):
-        seq_id = data_dict['seq_id']
+        seq_id = str(data_dict['seq_id']).replace('/', '_')
         ref_frame = data_dict['ref_frame']
         src_frame = data_dict['src_frame']
 
         file_name = osp.join(self.output_dir, f'{seq_id}_{src_frame}_{ref_frame}.npz')
+        ensure_dir(osp.dirname(file_name))
+
         np.savez_compressed(
             file_name,
             ref_points=release_cuda(output_dict['ref_points']),

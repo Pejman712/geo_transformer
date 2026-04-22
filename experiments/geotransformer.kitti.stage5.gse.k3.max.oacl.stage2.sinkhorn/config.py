@@ -17,7 +17,7 @@ _C.working_dir = osp.dirname(osp.realpath(__file__))
 _C.root_dir = osp.dirname(osp.dirname(_C.working_dir))
 _C.exp_name = osp.basename(_C.working_dir)
 _C.output_dir = osp.join(_C.root_dir, 'output', _C.exp_name)
-_C.snapshot_dir = osp.join(_C.output_dir, 'snapshots')
+_C.snapshot_dir = osp.join(_C.output_dir, 'snapshots_intensity')
 _C.log_dir = osp.join(_C.output_dir, 'logs')
 _C.event_dir = osp.join(_C.output_dir, 'events')
 _C.feature_dir = osp.join(_C.output_dir, 'features')
@@ -30,7 +30,7 @@ ensure_dir(_C.feature_dir)
 
 # data
 _C.data = edict()
-_C.data.dataset_root = osp.join(_C.root_dir, 'data', 'iilabs_kitti_like')
+_C.data.dataset_root = osp.join(_C.root_dir, 'data', 'iilabs_kitti_like_intensity')
 
 # train data
 _C.train = edict()
@@ -83,7 +83,7 @@ _C.backbone.base_sigma = 2.0
 _C.backbone.init_radius = _C.backbone.base_radius * _C.backbone.init_voxel_size
 _C.backbone.init_sigma = _C.backbone.base_sigma * _C.backbone.init_voxel_size
 _C.backbone.group_norm = 32
-_C.backbone.input_dim = 1
+_C.backbone.input_dim = 2
 _C.backbone.init_dim = 64
 _C.backbone.output_dim = 256
 

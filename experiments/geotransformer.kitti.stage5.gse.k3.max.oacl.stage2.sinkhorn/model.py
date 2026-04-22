@@ -71,6 +71,7 @@ class GeoTransformer(nn.Module):
 
         # Downsample point clouds
         feats = data_dict['features'].detach()
+        print("features shape:", feats.shape)
         transform = data_dict['transform'].detach()
 
         ref_length_c = data_dict['lengths'][-1][0].item()
